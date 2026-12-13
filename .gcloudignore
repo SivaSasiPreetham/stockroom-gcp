@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app.py
+!db.py
+!templates/
+!templates/*.html
+!static/
+!static/*.css
+!static/*.js
+!deploy/
+!deploy/cloudbuild.yaml
