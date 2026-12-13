@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_parts.html" import status_tag %}
+{% block title %}{{ order.id|order_ref }}{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('orders') }}">← Orders</a>
+  <div class="page-head"><div class="title-row"><h1>{{ order.id|order_ref }}</h1>{{ status_tag(order.status) }}</div><p>Placed {{ order.created_at.strftime('%d %b %Y at %H:%M') }} UTC</p></div>
+  {% if request.args.get('saved') == '1' %}<p class="notice" role="status">Order saved. The ordered units have been deducted from inventory.</p>{% endif %}
+  {% if error %}<p class="notice problem" role="alert">{{ error }}</p>{% endif %}
+  <div class="overview-grid detail-grid">
+    <section class="panel"><div class="panel-head"><h2>Order items</h2></div><div class="table-scroll"><table>
+      <thead><tr><th scope="col">Product</th><th scope="col" class="num">Quantity</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Line total</th></tr></thead>
+      <tbody>{% for l in lines %}<tr><td><strong>{{ l.name }}</strong><small class="item-id">{{ l.product_id }}</small></td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price_cents|money }}</td><td class="num">{{ (l.quantity * l.unit_price_cents)|money }}</td></tr>{% endfor %}</tbody>
+    </table></div><div class="detail-total"><span>Order total</span><strong>{{ order.total_cents|money }}</strong></div></section>
+    <section class="panel"><div class="panel-head"><h2>Fulfilment</h2></div><div class="fulfil"><ol class="steps">
+      {% set index = statuses.index(order.status) %}{% for s in statuses %}<li class="{{ 'reached' if loop.index0 <= index else '' }}" {% if loop.index0 == index %}aria-current="step"{% endif %}>{{ s }}</li>{% endfor %}
+    </ol>{% if index < 2 %}<form method="post" action="{{ url_for('order_status', order_id=order.id) }}"><input type="hidden" name="csrf" value="{{ g.csrf }}"><input type="hidden" name="status" value="{{ statuses[index+1] }}"><button class="button primary">Mark as {{ statuses[index+1]|lower }}</button></form>{% endif %}
+    </div></section>
+  </div>
+{% endblock %}

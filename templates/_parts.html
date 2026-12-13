@@ -1,0 +1,20 @@
+{% macro status_tag(value) -%}
+<span class="tag {{ value|lower }}"><i aria-hidden="true"></i>{{ value }}</span>
+{%- endmacro %}
+
+{% macro stock_tag(p) -%}
+{% if p.available_qty == 0 %}<span class="tag empty"><i></i>Out of stock</span>
+{% elif p.available_qty <= p.reorder_level %}<span class="tag low"><i></i>Low stock</span>
+{% else %}<span class="tag delivered"><i></i>In stock</span>{% endif %}
+{%- endmacro %}
+
+{% macro order_table(rows) -%}
+<div class="table-scroll"><table>
+  <thead><tr><th scope="col">Order</th><th scope="col">Placed (UTC)</th><th scope="col" class="num">Units</th><th scope="col" class="num">Total</th><th scope="col">Status</th></tr></thead>
+  <tbody>{% for o in rows %}<tr>
+    <td><a class="ref" href="{{ url_for('order_detail', order_id=o.id) }}">{{ o.id|order_ref }}</a></td>
+    <td>{{ o.created_at.strftime('%d %b %Y') }}</td><td class="num">{{ o.units }}</td>
+    <td class="num">{{ o.total_cents|money }}</td><td>{{ status_tag(o.status) }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{%- endmacro %}

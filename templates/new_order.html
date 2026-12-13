@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create order{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='order.js') }}"></script>{% endblock %}
+{% macro line(product='', qty='1') %}
+  <div class="order-line">
+    <label class="product-field">Product<select aria-label="Product" name="product" required>
+      <option value="">Select a product</option>
+      {% for p in catalog %}<option value="{{ p.id }}" data-price="{{ p.price_cents }}" data-stock="{{ p.available_qty }}" {% if p.id == product %}selected{% endif %} {% if p.available_qty == 0 %}disabled{% endif %}>{{ p.name }} · {{ p.price_cents|money }} · {{ p.available_qty }} available</option>{% endfor %}
+    </select></label>
+    <label>Quantity<input type="number" name="quantity" min="1" max="9999999" step="1" value="{{ qty }}" required></label>
+    <div class="line-amount"><span>Line total</span><strong data-line-total>—</strong></div>
+    <button type="button" class="remove" data-remove aria-label="Remove line" title="Remove line">×</button>
+  </div>
+{% endmacro %}
+{% block content %}
+  <a class="back" href="{{ url_for('orders') }}">← Orders</a>
+  <div class="page-head"><h1>Create order</h1><p>Choose products and quantities. Placing the order reserves the stock immediately.</p></div>
+  {% if error %}<p class="notice problem" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" id="order-form" class="panel editor">
+    <input type="hidden" name="csrf" value="{{ g.csrf }}"><input type="hidden" name="request_key" value="{{ key }}">
+    <div class="panel-head"><h2>Order items</h2></div>
+    <div class="edit-body"><div id="order-lines">{% for product, qty in lines %}{{ line(product, qty) }}{% endfor %}</div>
+      <template id="line-template">{{ line() }}</template>
+      <button type="button" id="add-line" class="button secondary">+ Add product</button>
+    </div>
+    <div class="checkout"><div><span>Order total</span><strong id="order-total" aria-live="polite">—</strong></div><button type="submit" class="button primary">Place order <span aria-hidden="true">→</span></button></div>
+  </form>
+{% endblock %}

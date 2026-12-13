@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_PASSWORD: ${LOCAL_ADMIN_PASSWORD:?Set LOCAL_ADMIN_PASSWORD in .env}
+      LOCAL_APP_PASSWORD: ${LOCAL_APP_PASSWORD:?Set LOCAL_APP_PASSWORD in .env}
+    volumes:
+      - stockroom_data:/var/lib/postgresql/data
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./deploy/local-user.sh:/docker-entrypoint-initdb.d/03_local_user.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "inventory"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  web:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_NAME: inventory
+      DB_USER: inventory_app
+      DB_PASSWORD: ${LOCAL_APP_PASSWORD:?Set LOCAL_APP_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  stockroom_data:

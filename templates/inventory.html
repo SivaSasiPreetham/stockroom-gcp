@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_parts.html" import stock_tag %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+  <div class="page-head"><h1>Inventory</h1><p>Find a product, check available units, or start an order.</p></div>
+  <section class="panel">
+    <form class="filters" method="get">
+      <label class="grow">Search products<input type="search" name="q" value="{{ query }}" placeholder="Name, product ID, or category"></label>
+      <label>Stock level<select aria-label="Stock level" name="stock">{% for item in filters %}<option {% if stock == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+      <button class="button secondary">Apply</button>{% if query or stock != filters[0] %}<a class="reset" href="{{ url_for('inventory') }}">Clear</a>{% endif %}
+    </form>
+    {% if rows %}<div class="table-scroll"><table>
+      <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Available</th><th scope="col">Stock level</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+      <tbody>{% for p in rows %}<tr><td><strong>{{ p.name }}</strong><small class="item-id">{{ p.id }}</small></td><td>{{ p.category }}</td><td class="num">{{ p.price_cents|money }}</td><td class="num">{{ p.available_qty }}</td>
+        <td>{{ stock_tag(p) }}</td><td class="num">{% if p.available_qty > 0 %}<a href="{{ url_for('new_order', product=p.id) }}" aria-label="Order {{ p.name }}">Order <span aria-hidden="true">→</span></a>{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="empty-state">No products match these filters. <a href="{{ url_for('inventory') }}">Show all products</a></p>{% endif %}
+  </section>
+{% endblock %}

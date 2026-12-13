@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_parts.html" import order_table %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+  <div class="page-head"><h1>Operations overview</h1><p>Current stock and order activity across the catalog.</p></div>
+  <section class="metrics" aria-label="Activity totals">
+    <a href="{{ url_for('inventory') }}" class="metric"><span>Products</span><strong>{{ stock.products }}</strong><small>In the catalog <b aria-hidden="true">→</b></small></a>
+    <a href="{{ url_for('inventory') }}" class="metric"><span>Available units</span><strong>{{ '{:,}'.format(stock.units) }}</strong><small>On the shelf <b aria-hidden="true">→</b></small></a>
+    <a href="{{ url_for('orders') }}" class="metric"><span>Total orders</span><strong>{{ counts.total }}</strong><small>Across all statuses <b aria-hidden="true">→</b></small></a>
+    <a href="{{ url_for('orders', status='Pending') }}" class="metric"><span>Pending orders</span><strong>{{ counts.pending }}</strong><small>Awaiting shipment <b aria-hidden="true">→</b></small></a>
+  </section>
+  <div class="overview-grid">
+    <section class="panel"><div class="panel-head"><h2>Recent orders</h2><a href="{{ url_for('orders') }}">View all <span aria-hidden="true">→</span></a></div>
+      {% if recent %}{{ order_table(recent) }}{% else %}<p class="empty-state">Your first order will appear here.</p>{% endif %}
+    </section>
+    <section class="panel"><div class="panel-head"><h2>Reorder watch</h2></div>
+      {% for p in watch %}<div class="watch-row"><div><strong><a href="{{ url_for('inventory', q=p.id) }}">{{ p.name }}</a></strong><small>Reorder at {{ p.reorder_level }} units</small></div>
+      <span class="tag {{ 'empty' if p.available_qty == 0 else 'low' }}">{{ p.available_qty }} left</span></div>
+      {% else %}<p class="empty-state">Every product is above its reorder level.</p>{% endfor %}
+    </section>
+  </div>
+{% endblock %}
